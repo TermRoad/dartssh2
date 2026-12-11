@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - main
+      # TermRoad's fork: v4.x plus TermRoad's changes.
+      - termroad
   pull_request:
     branches:
       - main
+      - termroad
 
 # This workflow only reads the repository: it checks out, analyzes, tests, and
 # uploads coverage with a token of its own. The Codecov token comes from
@@ -67,6 +70,8 @@ jobs:
         run: docker rm -f dartssh2-test-sshd || true
 
       - name: Upload coverage
+        # Codecov's token is the upstream repository's; forks have none.
+        if: github.repository == 'vicajilau/dartssh2'
         uses: codecov/codecov-action@v7
         with:
           # Fail loudly. With this off, the upload 404'd for every run after
@@ -93,6 +98,8 @@ jobs:
           dart run coverage:format_coverage --lcov --in=coverage/test --out=coverage/lcov.info --report-on=lib --base-directory=. --packages=.dart_tool/package_config.json
           sed -i '/^SF:/s|\\|/|g' coverage/lcov.info
       - name: Upload Windows coverage
+        # Codecov's token is the upstream repository's; forks have none.
+        if: github.repository == 'vicajilau/dartssh2'
         uses: codecov/codecov-action@v7
         with:
           files: ./coverage/lcov.info
